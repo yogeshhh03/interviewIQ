@@ -40,8 +40,8 @@ export default function AuthClient({ isModel = false }: AuthClientProps) {
     try {
       const response = await signInWithPopup(auth, provider);
       const user = response.user;
-      const name = user.displayName || "User";
-      const email = user.email;
+      const email = user.email || user.providerData?.[0]?.email || "";
+      const name = user.displayName || email.split("@")[0] || "User";
 
       if (!email) {
         throw new Error("Google account email not available");
