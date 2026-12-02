@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { Badge, Button, Card, Progress } from "reactstrap";
 import { FaArrowLeft } from "react-icons/fa";
-import { buildStyles, CircularProgressbar } from "react-circular-progressbar";
+import { CircularProgressbar } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
 import {
   Area,
@@ -206,12 +206,6 @@ export default function Step3Report({ report }: Step3ReportProps) {
                 <CircularProgressbar
                   value={percentage}
                   text={`${finalScore}/10`}
-                  styles={buildStyles({
-                    textSize: "18px",
-                    pathColor: "#8b5cf6",
-                    textColor: "#ef4444",
-                    trailColor: "#e5e7eb",
-                  })}
                 />
               </div>
 
@@ -262,8 +256,8 @@ export default function Step3Report({ report }: Step3ReportProps) {
                     <Area
                       type="monotone"
                       dataKey="score"
-                      stroke="#8b5cf6"
-                      fill="#ddd6fe"
+                      stroke="var(--accent-secondary)"
+                      fill="var(--accent-chart-fill)"
                       strokeWidth={3}
                     />
                   </AreaChart>

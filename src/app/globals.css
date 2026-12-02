@@ -6,7 +6,10 @@
   --accent-primary: #7c3aed;
   --accent-secondary: #8b5cf6;
   --accent-soft: #ede9fe;
+  --accent-chart-fill: #ddd6fe;
   --border-light: #e5e7eb;
+  --timer-path: #10b981;
+  --timer-text: #ef4444;
 }
 
 * {

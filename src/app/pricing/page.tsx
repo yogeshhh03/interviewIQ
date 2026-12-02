@@ -30,6 +30,10 @@ export default function PricingPage() {
         return;
       }
 
+      const themeColor = getComputedStyle(document.documentElement)
+        .getPropertyValue("--accent-secondary")
+        .trim();
+
       const options = {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
         amount: result.data.amount,
@@ -48,7 +52,7 @@ export default function PricingPage() {
           router.push("/");
         },
         theme: {
-          color: "#8b5cf6",
+          color: themeColor,
         },
       };
 

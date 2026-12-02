@@ -181,6 +181,19 @@
   }
 }
 
+.progressWrap :global(.CircularProgressbar) :global(.CircularProgressbar-path) {
+  stroke: var(--accent-secondary);
+}
+
+.progressWrap :global(.CircularProgressbar) :global(.CircularProgressbar-trail) {
+  stroke: var(--border-light);
+}
+
+.progressWrap :global(.CircularProgressbar) :global(.CircularProgressbar-text) {
+  fill: var(--timer-text);
+  font-size: 18px;
+}
+
 .outOfText {
   color: #9ca3af;
   margin-top: 0.75rem;
