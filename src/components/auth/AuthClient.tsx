@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "motion/react";
-import { Badge, Button, Card, CardBody } from "reactstrap";
+import { Alert, Badge, Button, Card, CardBody, Spinner } from "reactstrap";
 import { BsRobot } from "react-icons/bs";
 import { IoSparkles } from "react-icons/io5";
 import { FcGoogle } from "react-icons/fc";
@@ -23,6 +23,8 @@ export default function AuthClient({ isModel = false }: AuthClientProps) {
   const dispatch = useDispatch<AppDispatch>();
   const router = useRouter();
   const { userData } = useSelector((state: RootState) => state.user);
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
     if (userData && !isModel) {
@@ -31,6 +33,10 @@ export default function AuthClient({ isModel = false }: AuthClientProps) {
   }, [userData, isModel, router]);
 
   const handleGoogleAuth = async () => {
+    if (loading) return;
+    setLoading(true);
+    setErrorMsg("");
+
     try {
       const response = await signInWithPopup(auth, provider);
       const user = response.user;
@@ -43,9 +49,23 @@ export default function AuthClient({ isModel = false }: AuthClientProps) {
 
       const result = await googleAuthApi({ name, email });
       dispatch(setUserData(result.data));
-    } catch (error) {
-      console.log(error);
+    } catch (error: unknown) {
+      console.error("Google sign-in failed:", error);
       dispatch(setUserData(null));
+
+      const err = error as {
+        code?: string;
+        message?: string;
+        response?: { data?: { message?: string } };
+      };
+      const friendlyMessage =
+        err?.response?.data?.message ||
+        err?.code ||
+        err?.message ||
+        "Google sign-in failed. Please try again.";
+      setErrorMsg(friendlyMessage);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -87,13 +107,20 @@ export default function AuthClient({ isModel = false }: AuthClientProps) {
               and unlock detailed performance insights.
             </p>
 
+            {errorMsg && (
+              <Alert color="danger" className={styles.errorAlert}>
+                {errorMsg}
+              </Alert>
+            )}
+
             <Button
               color="dark"
+              disabled={loading}
               onClick={handleGoogleAuth}
               className={styles.googleBtn}
             >
-              <FcGoogle size={20} />
-              Continue with Google
+              {loading ? <Spinner size="sm" /> : <FcGoogle size={20} />}
+              {loading ? "Signing in..." : "Continue with Google"}
             </Button>
           </CardBody>
         </Card>

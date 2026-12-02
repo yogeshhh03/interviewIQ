@@ -18,9 +18,17 @@ export async function connectDb() {
   }
 
   if (!global.mongooseCache.promise) {
-    global.mongooseCache.promise = mongoose.connect(mongoUrl).then((m) => m);
+    global.mongooseCache.promise = mongoose
+      .connect(mongoUrl, { serverSelectionTimeoutMS: 8000 })
+      .then((m) => m);
   }
 
-  global.mongooseCache.conn = await global.mongooseCache.promise;
+  try {
+    global.mongooseCache.conn = await global.mongooseCache.promise;
+  } catch (err) {
+    global.mongooseCache.promise = null;
+    throw err;
+  }
+
   return global.mongooseCache.conn;
 }

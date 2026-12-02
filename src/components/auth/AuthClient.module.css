@@ -127,3 +127,10 @@
 .googleBtn:hover {
   opacity: 0.9;
 }
+
+.errorAlert {
+  border-radius: 0.75rem !important;
+  font-size: 0.875rem;
+  margin-bottom: 1rem !important;
+  text-align: center;
+}
