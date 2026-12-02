@@ -9,7 +9,7 @@ import { FcGoogle } from "react-icons/fc";
 import { signInWithPopup } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
-import { auth, provider } from "@/utils/firebase";
+import { getFirebaseAuth } from "@/utils/firebase";
 import { googleAuthApi } from "@/api/authApi";
 import { setUserData } from "@/redux/userSlice";
 import type { AppDispatch, RootState } from "@/redux/store";
@@ -38,6 +38,7 @@ export default function AuthClient({ isModel = false }: AuthClientProps) {
     setErrorMsg("");
 
     try {
+      const { auth, provider } = getFirebaseAuth();
       const response = await signInWithPopup(auth, provider);
       const user = response.user;
       const email = user.email || user.providerData?.[0]?.email || "";
