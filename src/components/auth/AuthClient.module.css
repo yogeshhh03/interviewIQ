@@ -1,0 +1,123 @@
+.wrapper {
+  width: 100%;
+}
+
+.wrapperModal {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+.wrapperPage {
+  min-height: 100vh;
+  background-color: #f3f3f3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5rem 1.5rem;
+}
+
+.card {
+  width: 100%;
+  background-color: #ffffff !important;
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  border: 1px solid #e5e7eb !important;
+}
+
+.cardModal {
+  max-width: 28rem;
+  padding: 2rem;
+  border-radius: 1.5rem !important;
+}
+
+.cardPage {
+  max-width: 32rem;
+  padding: 3rem;
+  border-radius: 32px !important;
+}
+
+.cardBody {
+  padding: 0 !important;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.logoIcon {
+  background-color: #000000;
+  color: #ffffff;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brandTitle {
+  font-weight: 600;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+}
+
+.heading {
+  font-size: 1.5rem;
+  line-height: 1.375;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 768px) {
+  .heading {
+    font-size: 1.875rem;
+  }
+}
+
+.highlightBadge {
+  background-color: #ede9fe !important;
+  color: #7c3aed !important;
+  padding: 0.35rem 0.85rem !important;
+  border-radius: 9999px !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9em !important;
+  font-weight: 600 !important;
+  margin-left: 0.35rem;
+}
+
+.subtitle {
+  color: #6b7280;
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.625;
+  margin-bottom: 2rem;
+}
+
+@media (min-width: 768px) {
+  .subtitle {
+    font-size: 1rem;
+  }
+}
+
+.googleBtn {
+  width: 100%;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0 !important;
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+
+.googleBtn:hover {
+  opacity: 0.9;
+}
