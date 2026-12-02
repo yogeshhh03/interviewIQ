@@ -59,7 +59,7 @@ export default function AuthClient({ isModel = false }: AuthClientProps) {
         initial={{ opacity: 0, y: -40 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 1.05 }}
-        className="w-100 d-flex justify-content-center"
+        className={styles.motionContainer}
       >
         <Card
           className={`${styles.card} ${

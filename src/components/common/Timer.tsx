@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { buildStyles, CircularProgressbar } from "react-circular-progressbar";
+import { CircularProgressbar } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
 import styles from "./Timer.module.css";
 
@@ -16,16 +16,7 @@ export default function Timer({ timeLeft, totalTime }: TimerProps) {
 
   return (
     <div className={styles.timerBox}>
-      <CircularProgressbar
-        value={percentage}
-        text={`${timeLeft}s`}
-        styles={buildStyles({
-          textSize: "28px",
-          pathColor: "#10b981",
-          textColor: "#ef4444",
-          trailColor: "#e5e7eb",
-        })}
-      />
+      <CircularProgressbar value={percentage} text={`${timeLeft}s`} />
     </div>
   );
 }
