@@ -1,0 +1,12 @@
+.loadingState {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loadingText {
+  color: #6b7280;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+}

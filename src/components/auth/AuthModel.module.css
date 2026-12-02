@@ -1,0 +1,27 @@
+.modalContent {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.modalBody {
+  padding: 0 !important;
+  position: relative;
+}
+
+.closeBtn {
+  position: absolute;
+  top: 2rem;
+  right: 1.25rem;
+  color: #1f2937 !important;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  background: transparent !important;
+  border: none !important;
+  padding: 0.25rem !important;
+  z-index: 10;
+}
+
+.closeBtn:hover {
+  color: #000000 !important;
+}
