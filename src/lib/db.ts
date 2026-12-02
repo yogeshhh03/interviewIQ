@@ -1,4 +1,15 @@
+import dns from "dns";
 import mongoose from "mongoose";
+
+function ensureExternalDnsForSrv() {
+  const servers = dns.getServers();
+  if (
+    servers.length === 0 ||
+    servers.every((s) => s === "127.0.0.1" || s === "::1")
+  ) {
+    dns.setServers(["8.8.8.8", "1.1.1.1"]);
+  }
+}
 
 /**
  * Reuse cached Mongoose connection across Next.js route invocations.
@@ -8,6 +19,8 @@ export async function connectDb() {
   if (!mongoUrl) {
     throw new Error("MONGODB_URL is not configured.");
   }
+
+  ensureExternalDnsForSrv();
 
   if (!global.mongooseCache) {
     global.mongooseCache = { conn: null, promise: null };
