@@ -6,6 +6,7 @@ import { Alert, Badge, Button, Card, CardBody, Spinner } from "reactstrap";
 import { BsRobot } from "react-icons/bs";
 import { IoSparkles } from "react-icons/io5";
 import { FcGoogle } from "react-icons/fc";
+import { FaTimes } from "react-icons/fa";
 import { signInWithPopup } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
@@ -17,9 +18,13 @@ import styles from "./AuthClient.module.css";
 
 interface AuthClientProps {
   isModel?: boolean;
+  onClose?: () => void;
 }
 
-export default function AuthClient({ isModel = false }: AuthClientProps) {
+export default function AuthClient({
+  isModel = false,
+  onClose,
+}: AuthClientProps) {
   const dispatch = useDispatch<AppDispatch>();
   const router = useRouter();
   const { userData } = useSelector((state: RootState) => state.user);
@@ -77,9 +82,9 @@ export default function AuthClient({ isModel = false }: AuthClientProps) {
       }`}
     >
       <motion.div
-        initial={{ opacity: 0, y: -40 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1.05 }}
+        initial={{ opacity: 0, y: -16, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.25, ease: "easeOut" }}
         className={styles.motionContainer}
       >
         <Card
@@ -87,6 +92,16 @@ export default function AuthClient({ isModel = false }: AuthClientProps) {
             isModel ? styles.cardModal : styles.cardPage
           }`}
         >
+          {isModel && onClose && (
+            <Button
+              type="button"
+              aria-label="Close"
+              onClick={onClose}
+              className={styles.closeBtn}
+            >
+              <FaTimes size={15} />
+            </Button>
+          )}
           <CardBody className={styles.cardBody}>
             <div className={styles.brand}>
               <div className={styles.logoIcon}>

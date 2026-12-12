@@ -1,13 +1,42 @@
 import dns from "dns";
 import mongoose from "mongoose";
 
+function isLocalOrPrivateDns(server: string): boolean {
+  const clean = server.replace(/^\[|\]$/g, "");
+  return (
+    clean === "127.0.0.1" ||
+    clean === "::1" ||
+    clean.startsWith("192.168.") ||
+    clean.startsWith("10.") ||
+    clean.startsWith("fe80:") ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(clean)
+  );
+}
+
 function ensureExternalDnsForSrv() {
   const servers = dns.getServers();
-  if (
-    servers.length === 0 ||
-    servers.every((s) => s === "127.0.0.1" || s === "::1")
-  ) {
+  if (servers.length === 0 || servers.every(isLocalOrPrivateDns)) {
     dns.setServers(["8.8.8.8", "1.1.1.1"]);
+  }
+}
+
+async function connectWithDnsFallback(mongoUrl: string) {
+  ensureExternalDnsForSrv();
+
+  try {
+    return await mongoose.connect(mongoUrl, { serverSelectionTimeoutMS: 8000 });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    if (
+      mongoUrl.startsWith("mongodb+srv://") &&
+      (message.includes("querySrv") || message.includes("ECONNREFUSED"))
+    ) {
+      dns.setServers(["8.8.8.8", "1.1.1.1"]);
+      return await mongoose.connect(mongoUrl, {
+        serverSelectionTimeoutMS: 8000,
+      });
+    }
+    throw err;
   }
 }
 
@@ -20,8 +49,6 @@ export async function connectDb() {
     throw new Error("MONGODB_URL is not configured.");
   }
 
-  ensureExternalDnsForSrv();
-
   if (!global.mongooseCache) {
     global.mongooseCache = { conn: null, promise: null };
   }
@@ -31,9 +58,7 @@ export async function connectDb() {
   }
 
   if (!global.mongooseCache.promise) {
-    global.mongooseCache.promise = mongoose
-      .connect(mongoUrl, { serverSelectionTimeoutMS: 8000 })
-      .then((m) => m);
+    global.mongooseCache.promise = connectWithDnsFallback(mongoUrl);
   }
 
   try {

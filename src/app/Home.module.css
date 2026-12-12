@@ -1,19 +1,17 @@
 .page {
   min-height: 100vh;
-  background-color: #f3f3f3;
+  background-color: var(--bg-page);
   display: flex;
   flex-direction: column;
 }
 
 .main {
   flex: 1;
-  padding: 5rem 1.5rem;
+  padding: 4.5rem 1.25rem;
 }
 
 .container {
-  max-width: 72rem;
-  margin-left: auto;
-  margin-right: auto;
+  max-width: 72rem !important;
 }
 
 .badgeRow {
@@ -37,12 +35,12 @@
 
 .badgeIcon {
   background-color: #f5f3ff;
-  color: #7c3aed;
+  color: var(--accent-primary);
 }
 
 .hero {
   text-align: center;
-  margin-bottom: 7rem;
+  margin-bottom: 6.5rem;
 }
 
 .heroTitle {
@@ -67,14 +65,14 @@
 }
 
 .heroHighlight {
-  background-color: #ede9fe;
-  color: #7c3aed;
+  background-color: var(--accent-soft);
+  color: var(--accent-primary);
   padding: 0.25rem 1.25rem;
   border-radius: 9999px;
 }
 
 .heroSubtitle {
-  color: #6b7280;
+  color: var(--text-muted);
   margin-top: 1.5rem;
   max-width: 42rem;
   margin-left: auto;
@@ -108,7 +106,7 @@
 
 .secondaryBtn {
   background-color: transparent !important;
-  color: #1f2937 !important;
+  color: var(--text-primary) !important;
   border: 1px solid #d1d5db !important;
   padding: 0.75rem 2.5rem !important;
   border-radius: 9999px !important;
@@ -126,7 +124,7 @@
   justify-content: center;
   align-items: center;
   gap: 2.5rem;
-  margin-bottom: 7rem;
+  margin-bottom: 6.5rem;
 }
 
 @media (min-width: 768px) {
@@ -139,8 +137,7 @@
   position: relative;
   background-color: #ffffff !important;
   border-radius: 1.5rem !important;
-  border: 2px solid #ede9fe !important;
-  padding: 2.5rem;
+  border: 2px solid var(--accent-soft) !important;
   width: 20rem;
   max-width: 90%;
   box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
@@ -148,9 +145,13 @@
 }
 
 .stepCard:hover {
-  border-color: #8b5cf6 !important;
+  border-color: var(--accent-secondary) !important;
   box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
   rotate: 0deg;
+}
+
+.stepCardBody {
+  padding: 2.5rem !important;
 }
 
 .stepRotateLeft {
@@ -178,8 +179,8 @@
   left: 50%;
   transform: translateX(-50%);
   background-color: #ffffff;
-  border: 2px solid #8b5cf6;
-  color: #7c3aed;
+  border: 2px solid var(--accent-secondary);
+  color: var(--accent-primary);
   width: 4rem;
   height: 4rem;
   border-radius: 1rem;
@@ -197,7 +198,7 @@
 .stepTag {
   font-size: 0.75rem;
   line-height: 1rem;
-  color: #7c3aed;
+  color: var(--accent-primary);
   font-weight: 600;
   margin-bottom: 0.5rem;
   letter-spacing: 0.05em;
@@ -212,12 +213,12 @@
 
 .stepDesc {
   font-size: 0.875rem;
-  color: #6b7280;
+  color: var(--text-muted);
   line-height: 1.625;
 }
 
 .section {
-  margin-bottom: 8rem;
+  margin-bottom: 7.5rem;
 }
 
 .sectionHeading {
@@ -225,29 +226,21 @@
   line-height: 2.5rem;
   font-weight: 600;
   text-align: center;
-  margin-bottom: 4rem;
+  margin-bottom: 3.5rem;
 }
 
 .accentText {
-  color: #7c3aed;
+  color: var(--accent-primary);
 }
 
-.gridTwo {
-  display: grid;
-  gap: 2.5rem;
-}
-
-@media (min-width: 768px) {
-  .gridTwo {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.motionCardWrap {
+  height: 100%;
 }
 
 .capabilityCard {
   background-color: #ffffff !important;
-  border: 1px solid #e5e7eb !important;
+  border: 1px solid var(--border-light) !important;
   border-radius: 1.5rem !important;
-  padding: 2rem;
   box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   transition: all 0.15s ease;
   height: 100%;
@@ -255,6 +248,10 @@
 
 .capabilityCard:hover {
   box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+}
+
+.cardBodyPadding {
+  padding: 2rem !important;
 }
 
 .capabilityContent {
@@ -301,7 +298,7 @@
 
 .capabilityIconBox {
   background-color: #f5f3ff;
-  color: #7c3aed;
+  color: var(--accent-primary);
   width: 3rem;
   height: 3rem;
   border-radius: 0.75rem;
@@ -319,16 +316,15 @@
 }
 
 .capabilityDesc {
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 0.875rem;
   line-height: 1.625;
 }
 
 .modeCard {
   background-color: #ffffff !important;
-  border: 1px solid #e5e7eb !important;
+  border: 1px solid var(--border-light) !important;
   border-radius: 1.5rem !important;
-  padding: 2rem;
   box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   transition: all 0.15s ease;
   height: 100%;
@@ -357,7 +353,7 @@
 }
 
 .modeDesc {
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 0.875rem;
   line-height: 1.625;
 }

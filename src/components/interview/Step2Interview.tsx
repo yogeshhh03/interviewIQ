@@ -2,7 +2,16 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { Badge, Button, Card, Input, Spinner } from "reactstrap";
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  CardBody,
+  Input,
+  Progress,
+  Spinner,
+} from "reactstrap";
 import { FaMicrophone, FaMicrophoneSlash } from "react-icons/fa";
 import { BsArrowRight } from "react-icons/bs";
 import { finishInterviewApi, submitAnswerApi } from "@/api/interviewApi";
@@ -19,6 +28,12 @@ interface Step2InterviewProps {
   onFinish: (report: IInterviewReport) => void;
 }
 
+const DIFFICULTY_COLOR: Record<string, string> = {
+  easy: "success",
+  medium: "warning",
+  hard: "danger",
+};
+
 export default function Step2Interview({
   interviewData,
   onFinish,
@@ -27,21 +42,28 @@ export default function Step2Interview({
   const [isIntroPhase, setIsIntroPhase] = useState(true);
 
   const [isMicOn, setIsMicOn] = useState(true);
+  const [speechSupported, setSpeechSupported] = useState(true);
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const [isAIPlaying, setIsAIPlaying] = useState(false);
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answer, setAnswer] = useState("");
   const [feedback, setFeedback] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
   const [timeLeft, setTimeLeft] = useState(questions[0]?.timeLimit || 60);
   const [selectedVoice, setSelectedVoice] =
     useState<SpeechSynthesisVoice | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isFinishing, setIsFinishing] = useState(false);
   const [voiceGender, setVoiceGender] = useState<"male" | "female">("female");
   const [subtitle, setSubtitle] = useState("");
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const currentQuestion = questions[currentIndex];
+  const isLastQuestion = currentIndex + 1 >= questions.length;
+  const progressValue = questions.length
+    ? ((currentIndex + 1) / questions.length) * 100
+    : 0;
 
   useEffect(() => {
     const loadVoices = () => {
@@ -203,8 +225,12 @@ export default function Step2Interview({
   }, [isIntroPhase, currentIndex]);
 
   useEffect(() => {
-    if (!("webkitSpeechRecognition" in window) || !window.webkitSpeechRecognition) {
-      return;
+    if (
+      !("webkitSpeechRecognition" in window) ||
+      !window.webkitSpeechRecognition
+    ) {
+      const timeoutId = setTimeout(() => setSpeechSupported(false), 0);
+      return () => clearTimeout(timeoutId);
     }
 
     const recognition = new window.webkitSpeechRecognition();
@@ -225,6 +251,7 @@ export default function Step2Interview({
     if (isSubmitting || !currentQuestion) return;
     stopMic();
     setIsSubmitting(true);
+    setErrorMsg("");
 
     try {
       const result = await submitAnswerApi({
@@ -236,8 +263,14 @@ export default function Step2Interview({
 
       setFeedback(result.data.feedback);
       speakText(result.data.feedback);
-    } catch (error) {
-      console.log(error);
+    } catch (err: unknown) {
+      const maybeAxiosErr = err as {
+        response?: { data?: { message?: string } };
+      };
+      setErrorMsg(
+        maybeAxiosErr?.response?.data?.message ||
+          "Failed to submit answer. Please try again."
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -249,24 +282,37 @@ export default function Step2Interview({
   });
 
   const finishInterview = async () => {
+    if (isFinishing) return;
     stopMic();
     setIsMicOn(false);
+    setIsFinishing(true);
+    setErrorMsg("");
+
     try {
       const result = await finishInterviewApi({ interviewId });
       onFinish(result.data);
-    } catch (error) {
-      console.log(error);
+    } catch (err: unknown) {
+      const maybeAxiosErr = err as {
+        response?: { data?: { message?: string } };
+      };
+      setErrorMsg(
+        maybeAxiosErr?.response?.data?.message ||
+          "Failed to finish interview. Please retry."
+      );
+    } finally {
+      setIsFinishing(false);
     }
   };
 
   const handleNext = async () => {
-    setAnswer("");
-    setFeedback("");
-
-    if (currentIndex + 1 >= questions.length) {
-      finishInterview();
+    if (isLastQuestion) {
+      await finishInterview();
       return;
     }
+
+    setAnswer("");
+    setFeedback("");
+    setErrorMsg("");
 
     await speakText("Alright, let's move to the next question.");
 
@@ -301,6 +347,8 @@ export default function Step2Interview({
     };
   }, []);
 
+  const difficulty = currentQuestion?.difficulty || "medium";
+
   return (
     <div className={styles.page}>
       <div className={styles.container}>
@@ -319,71 +367,118 @@ export default function Step2Interview({
 
           {subtitle && (
             <Card className={styles.subtitleCard}>
-              <p className={styles.subtitleText}>{subtitle}</p>
+              <CardBody className={styles.subtitleCardBody}>
+                <p className={styles.subtitleText}>{subtitle}</p>
+              </CardBody>
             </Card>
           )}
 
           <Card className={styles.timerCard}>
-            <div className={styles.statusRow}>
-              <span className={styles.statusLabel}>Interview Status</span>
-              {isAIPlaying && (
-                <Badge pill className={styles.aiSpeakingBadge}>
-                  AI Speaking
-                </Badge>
-              )}
-            </div>
-
-            <div className={styles.divider} />
-
-            <div className={styles.timerCenter}>
-              <Timer
-                timeLeft={timeLeft}
-                totalTime={currentQuestion?.timeLimit || 60}
-              />
-            </div>
-
-            <div className={styles.divider} />
-
-            <div className={styles.statsGrid}>
-              <div className={styles.statItem}>
-                <span className={styles.statNumber}>{currentIndex + 1}</span>
-                <span className={styles.statLabel}>Current Question</span>
+            <CardBody className={styles.timerCardBody}>
+              <div className={styles.statusRow}>
+                <span className={styles.statusLabel}>Interview Status</span>
+                {isAIPlaying ? (
+                  <Badge pill className={styles.aiSpeakingBadge}>
+                    AI Speaking
+                  </Badge>
+                ) : (
+                  isMicOn &&
+                  speechSupported &&
+                  !isIntroPhase && (
+                    <Badge pill className={styles.listeningBadge}>
+                      Mic Active
+                    </Badge>
+                  )
+                )}
               </div>
 
-              <div className={styles.statItem}>
-                <span className={styles.statNumber}>{questions.length}</span>
-                <span className={styles.statLabel}>Total Questions</span>
+              <div className={styles.divider} />
+
+              <div className={styles.timerCenter}>
+                <Timer
+                  timeLeft={timeLeft}
+                  totalTime={currentQuestion?.timeLimit || 60}
+                />
               </div>
-            </div>
+
+              <div className={styles.divider} />
+
+              <div className={styles.statsGrid}>
+                <div className={styles.statItem}>
+                  <span className={styles.statNumber}>{currentIndex + 1}</span>
+                  <span className={styles.statLabel}>Current Question</span>
+                </div>
+
+                <div className={styles.statItem}>
+                  <span className={styles.statNumber}>{questions.length}</span>
+                  <span className={styles.statLabel}>Total Questions</span>
+                </div>
+              </div>
+            </CardBody>
           </Card>
         </div>
 
         <div className={styles.textSection}>
-          <h2 className={styles.heading}>AI Smart Interview</h2>
+          <div className={styles.headerRow}>
+            <h2 className={styles.heading}>AI Smart Interview</h2>
+            <div className={styles.badgesRow}>
+              <Badge
+                pill
+                color={DIFFICULTY_COLOR[difficulty] || "secondary"}
+                className={styles.difficultyBadge}
+              >
+                {difficulty}
+              </Badge>
+            </div>
+          </div>
+
+          <Progress value={progressValue} className={styles.overallProgress} />
 
           {!isIntroPhase && (
             <Card className={styles.questionCard}>
-              <p className={styles.questionCount}>
-                Question {currentIndex + 1} of {questions.length}
-              </p>
+              <CardBody className={styles.questionCardBody}>
+                <p className={styles.questionCount}>
+                  Question {currentIndex + 1} of {questions.length}
+                </p>
 
-              <div className={styles.questionText}>
-                {currentQuestion?.question}
-              </div>
+                <div className={styles.questionText}>
+                  {currentQuestion?.question}
+                </div>
+              </CardBody>
             </Card>
+          )}
+
+          {!speechSupported && (
+            <Alert color="info" className={styles.infoAlert}>
+              Voice recognition is only supported in Chrome or Edge. You can
+              still type your answer below.
+            </Alert>
           )}
 
           <Input
             type="textarea"
-            placeholder="Type your answer here..."
+            placeholder="Type your answer here or speak into your microphone..."
             onChange={(e) => setAnswer(e.target.value)}
             value={answer}
             className={styles.textarea}
           />
 
+          {errorMsg && (
+            <Alert color="danger" className={styles.errorAlert}>
+              {errorMsg}
+            </Alert>
+          )}
+
           {!feedback ? (
             <div className={styles.controlsRow}>
-              <Button color="dark" onClick={toggleMic} className={styles.micBtn}>
+              <Button
+                color={isMicOn ? "dark" : "danger"}
+                onClick={toggleMic}
+                disabled={!speechSupported}
+                className={`${styles.micBtn} ${
+                  !isMicOn ? styles.micBtnMuted : ""
+                }`}
+              >
                 {isMicOn ? (
                   <FaMicrophone size={20} />
                 ) : (
@@ -401,16 +496,25 @@ export default function Step2Interview({
               </Button>
             </div>
           ) : (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-            >
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
               <Card className={styles.feedbackCard}>
-                <p className={styles.feedbackText}>{feedback}</p>
+                <CardBody className={styles.feedbackCardBody}>
+                  <p className={styles.feedbackText}>{feedback}</p>
 
-                <Button onClick={handleNext} className={styles.nextBtn}>
-                  Next Question <BsArrowRight size={18} />
-                </Button>
+                  <Button
+                    onClick={handleNext}
+                    disabled={isFinishing}
+                    className={styles.nextBtn}
+                  >
+                    {isFinishing && <Spinner size="sm" />}
+                    {isFinishing
+                      ? "Generating Report..."
+                      : isLastQuestion
+                        ? "Finish & View Report"
+                        : "Next Question"}
+                    {!isFinishing && <BsArrowRight size={18} />}
+                  </Button>
+                </CardBody>
               </Card>
             </motion.div>
           )}
