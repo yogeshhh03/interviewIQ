@@ -55,4 +55,10 @@ declare global {
         promise: Promise<typeof import("mongoose")> | null;
       }
     | undefined;
+
+  var pdfjsWorker:
+    | {
+        WorkerMessageHandler?: unknown;
+      }
+    | undefined;
 }

@@ -27,6 +27,7 @@ export async function askAi(messages: ChatMessage[]): Promise<string> {
           Authorization: `Bearer ${apiKey}`,
           "Content-Type": "application/json",
         },
+        timeout: 25000,
       }
     );
 
@@ -39,8 +40,28 @@ export async function askAi(messages: ChatMessage[]): Promise<string> {
 
     return content;
   } catch (error) {
-    console.error("OpenRouter Error:", error);
-    throw new Error("OpenRouter API Error");
+    if (axios.isAxiosError(error)) {
+      console.error(
+        "OpenRouter Error:",
+        error.response?.status ?? error.code ?? error.message
+      );
+      if (error.code === "ECONNABORTED") {
+        throw new Error("AI request timed out. Please try again.");
+      }
+      const apiMsg = (
+        error.response?.data as { error?: { message?: string } } | undefined
+      )?.error?.message;
+      if (apiMsg) {
+        throw new Error(
+          `AI service error (${error.response?.status ?? "API"}): ${apiMsg}`
+        );
+      }
+      throw new Error("OpenRouter API Error");
+    }
+
+    const msg = error instanceof Error ? error.message : "OpenRouter API Error";
+    console.error("OpenRouter Error:", msg);
+    throw new Error(msg);
   }
 }
 
@@ -49,5 +70,15 @@ export function parseAiJson<T>(rawContent: string): T {
     .replace(/```json\n?/gi, "")
     .replace(/```\n?/gi, "")
     .trim();
-  return JSON.parse(cleanJson) as T;
+
+  try {
+    return JSON.parse(cleanJson) as T;
+  } catch {
+    const firstBrace = cleanJson.indexOf("{");
+    const lastBrace = cleanJson.lastIndexOf("}");
+    if (firstBrace !== -1 && lastBrace > firstBrace) {
+      return JSON.parse(cleanJson.slice(firstBrace, lastBrace + 1)) as T;
+    }
+    throw new Error("AI returned an invalid JSON format. Please try again.");
+  }
 }
