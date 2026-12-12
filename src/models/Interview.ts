@@ -1,12 +1,26 @@
 import mongoose, { type Document, type Model, Schema, type Types } from "mongoose";
-import type { InterviewMode, InterviewStatus } from "@/types/interview";
+import type {
+  CompanyTrack,
+  DifficultyLevel,
+  InterviewMode,
+  InterviewStatus,
+} from "@/types/interview";
 
 export interface IQuestionSubdoc {
   question: string;
   difficulty: string;
+  topicTag?: string;
+  resumeAnchor?: string;
   timeLimit: number;
+  isFollowUp?: boolean;
   answer?: string;
+  codeSnippet?: string;
+  codeLanguage?: string;
   feedback?: string;
+  idealAnswer?: string;
+  timeTaken?: number;
+  wpm?: number;
+  fillerCount?: number;
   score: number;
   confidence: number;
   communication: number;
@@ -18,7 +32,16 @@ export interface IInterviewDocument extends Document {
   role: string;
   experience: string;
   mode: InterviewMode;
+  difficulty: DifficultyLevel;
+  companyTrack: CompanyTrack;
+  domain?: string;
+  adaptiveFollowUp: boolean;
+  pastWeakAreasUsed?: number;
+  jobDescription?: string;
+  resumeMatchScore?: number;
   resumeText?: string;
+  shareToken?: string;
+  isPublic?: boolean;
   questions: IQuestionSubdoc[];
   finalScore: number;
   status: InterviewStatus;
@@ -29,9 +52,18 @@ export interface IInterviewDocument extends Document {
 const questionsSchema = new Schema<IQuestionSubdoc>({
   question: String,
   difficulty: String,
+  topicTag: String,
+  resumeAnchor: String,
   timeLimit: Number,
+  isFollowUp: { type: Boolean, default: false },
   answer: String,
+  codeSnippet: String,
+  codeLanguage: String,
   feedback: String,
+  idealAnswer: String,
+  timeTaken: { type: Number, default: 0 },
+  wpm: { type: Number, default: 0 },
+  fillerCount: { type: Number, default: 0 },
   score: { type: Number, default: 0 },
   confidence: { type: Number, default: 0 },
   communication: { type: Number, default: 0 },
@@ -55,11 +87,47 @@ const interviewSchema = new Schema<IInterviewDocument>(
     },
     mode: {
       type: String,
-      enum: ["HR", "Technical"],
+      enum: ["HR", "Technical", "System Design", "DSA", "Behavioral"],
       required: true,
+    },
+    difficulty: {
+      type: String,
+      enum: ["Beginner", "Intermediate", "Senior"],
+      default: "Intermediate",
+    },
+    companyTrack: {
+      type: String,
+      enum: ["General", "FAANG / Big Tech", "Startup", "Service MNC"],
+      default: "General",
+    },
+    domain: {
+      type: String,
+    },
+    adaptiveFollowUp: {
+      type: Boolean,
+      default: true,
+    },
+    pastWeakAreasUsed: {
+      type: Number,
+      default: 0,
+    },
+    jobDescription: {
+      type: String,
+    },
+    resumeMatchScore: {
+      type: Number,
     },
     resumeText: {
       type: String,
+    },
+    shareToken: {
+      type: String,
+      index: true,
+      sparse: true,
+    },
+    isPublic: {
+      type: Boolean,
+      default: false,
     },
     questions: [questionsSchema],
     finalScore: { type: Number, default: 0 },

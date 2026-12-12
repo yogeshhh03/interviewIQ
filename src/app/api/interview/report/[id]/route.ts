@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDb } from "@/lib/db";
 import { getAuthUserId } from "@/lib/auth";
-import { calculateInterviewAverages } from "@/lib/interviewHelpers";
+import { formatReportResponse } from "@/lib/interviewHelpers";
 import Interview from "@/models/Interview";
 
 export const runtime = "nodejs";
@@ -27,15 +27,7 @@ export async function GET(
       );
     }
 
-    const averages = calculateInterviewAverages(interview.questions);
-
-    return NextResponse.json({
-      finalScore: Number((interview.finalScore || 0).toFixed(1)),
-      confidence: averages.confidence,
-      communication: averages.communication,
-      correctness: averages.correctness,
-      questionWiseScore: interview.questions,
-    });
+    return NextResponse.json(formatReportResponse(interview));
   } catch (error) {
     return NextResponse.json(
       { message: `Failed to find interview report: ${error}` },

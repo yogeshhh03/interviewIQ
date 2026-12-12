@@ -23,3 +23,14 @@ export interface IRazorpayHandlerResponse {
   razorpay_payment_id: string;
   razorpay_signature: string;
 }
+
+export interface IPaymentHistoryItem {
+  _id: string;
+  planId: string;
+  amount: number;
+  credits: number;
+  razorpayOrderId: string;
+  razorpayPaymentId?: string;
+  status: "created" | "paid" | "failed";
+  createdAt: string;
+}
