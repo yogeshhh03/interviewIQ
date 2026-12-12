@@ -1,12 +1,15 @@
 .page {
   min-height: 100vh;
   background-image: linear-gradient(to bottom right, #f9fafb, #f5f3ff);
-  padding: 4rem 1.5rem;
+  padding: 4rem 1.25rem;
+}
+
+.container {
+  max-width: 72rem !important;
 }
 
 .header {
-  max-width: 72rem;
-  margin: 0 auto 3.5rem;
+  margin-bottom: 2.75rem;
   display: flex;
   align-items: flex-start;
   gap: 1rem;
@@ -45,49 +48,47 @@
 }
 
 .subtitle {
-  color: #6b7280;
+  color: var(--text-muted);
   margin-top: 0.75rem;
   font-size: 1.125rem;
   line-height: 1.75rem;
 }
 
-.grid {
-  display: grid;
-  gap: 2rem;
-  max-width: 72rem;
-  margin-left: auto;
-  margin-right: auto;
+.statusAlert {
+  max-width: 44rem;
+  margin: 0 auto 2rem !important;
+  border-radius: 0.85rem !important;
+  text-align: center;
+  font-weight: 500;
 }
 
-@media (min-width: 768px) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1024px) {
-  .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+.motionWrap {
+  height: 100%;
 }
 
 .planCard {
   position: relative;
   border-radius: 1.5rem !important;
-  padding: 2rem;
   transition: all 0.3s ease;
-  border: 1px solid #e5e7eb !important;
+  border: 1px solid var(--border-light) !important;
   background-color: #ffffff !important;
   height: 100%;
 }
 
+.planCardBody {
+  padding: 2rem !important;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
 .planSelected {
-  border-color: #7c3aed !important;
+  border-color: var(--accent-primary) !important;
   box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
 }
 
 .planDefaultBorder {
-  border-color: #e5e7eb !important;
+  border-color: var(--border-light) !important;
   box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
 }
 
@@ -103,7 +104,7 @@
   position: absolute;
   top: 1.5rem;
   right: 1.5rem;
-  background-color: #7c3aed !important;
+  background-color: var(--accent-primary) !important;
   color: #ffffff !important;
   font-size: 0.75rem !important;
   line-height: 1rem !important;
@@ -116,7 +117,7 @@
   position: absolute;
   top: 1.5rem;
   right: 1.5rem;
-  background-color: #e5e7eb !important;
+  background-color: var(--border-light) !important;
   color: #374151 !important;
   font-size: 0.75rem !important;
   line-height: 1rem !important;
@@ -139,16 +140,16 @@
   font-size: 1.875rem;
   line-height: 2.25rem;
   font-weight: 700;
-  color: #7c3aed;
+  color: var(--accent-primary);
 }
 
 .credits {
-  color: #6b7280;
+  color: var(--text-muted);
   margin-top: 0.25rem;
 }
 
 .description {
-  color: #6b7280;
+  color: var(--text-muted);
   margin-top: 1rem;
   font-size: 0.875rem;
   line-height: 1.625;
@@ -160,6 +161,7 @@
   flex-direction: column;
   gap: 0.75rem;
   text-align: left;
+  flex: 1;
 }
 
 .featureItem {
@@ -169,7 +171,7 @@
 }
 
 .featureIcon {
-  color: #8b5cf6;
+  color: var(--accent-secondary);
   font-size: 0.875rem;
   line-height: 1.25rem;
 }
@@ -194,7 +196,7 @@
 }
 
 .actionBtnSelected {
-  background-color: #7c3aed !important;
+  background-color: var(--accent-primary) !important;
   color: #ffffff !important;
 }
 

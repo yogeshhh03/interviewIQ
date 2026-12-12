@@ -2,8 +2,7 @@
 
 import React, { useEffect } from "react";
 import { useSelector } from "react-redux";
-import { Button, Modal, ModalBody } from "reactstrap";
-import { FaTimes } from "react-icons/fa";
+import { Modal, ModalBody } from "reactstrap";
 import type { RootState } from "@/redux/store";
 import AuthClient from "@/components/auth/AuthClient";
 import styles from "./AuthModel.module.css";
@@ -27,13 +26,11 @@ export default function AuthModel({ onClose }: AuthModelProps) {
       toggle={onClose}
       centered
       fade={false}
+      className={styles.modalDialog}
       contentClassName={styles.modalContent}
     >
       <ModalBody className={styles.modalBody}>
-        <Button onClick={onClose} className={styles.closeBtn}>
-          <FaTimes size={18} />
-        </Button>
-        <AuthClient isModel={true} />
+        <AuthClient isModel={true} onClose={onClose} />
       </ModalBody>
     </Modal>
   );

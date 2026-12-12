@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { Badge, Button, Card } from "reactstrap";
+import { Badge, Button, Card, CardBody, Col, Container, Row } from "reactstrap";
 import {
   BsRobot,
   BsMic,
@@ -42,7 +42,7 @@ export default function HomePage() {
       <Navbar />
 
       <div className={styles.main}>
-        <div className={styles.container}>
+        <Container className={styles.container}>
           <div className={styles.badgeRow}>
             <Badge pill className={styles.badge}>
               <HiSparkles size={16} className={styles.badgeIcon} />
@@ -138,11 +138,13 @@ export default function HomePage() {
                   className={`${styles.stepCard} ${getStepRotationClass(index)}`}
                 >
                   <div className={styles.stepIconBox}>{item.icon}</div>
-                  <div className={styles.stepBody}>
-                    <div className={styles.stepTag}>{item.step}</div>
-                    <h3 className={styles.stepTitle}>{item.title}</h3>
-                    <p className={styles.stepDesc}>{item.desc}</p>
-                  </div>
+                  <CardBody className={styles.stepCardBody}>
+                    <div className={styles.stepBody}>
+                      <div className={styles.stepTag}>{item.step}</div>
+                      <h3 className={styles.stepTitle}>{item.title}</h3>
+                      <p className={styles.stepDesc}>{item.desc}</p>
+                    </div>
+                  </CardBody>
                 </Card>
               </motion.div>
             ))}
@@ -158,7 +160,7 @@ export default function HomePage() {
               Advanced AI <span className={styles.accentText}>Capabilities</span>
             </motion.h2>
 
-            <div className={styles.gridTwo}>
+            <Row className="g-4">
               {[
                 {
                   image: "/images/ai-ans.png",
@@ -185,35 +187,41 @@ export default function HomePage() {
                   desc: "Track progress with performance graphs and topic analysis.",
                 },
               ].map((item, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                  whileHover={{ scale: 1.02 }}
-                >
-                  <Card className={styles.capabilityCard}>
-                    <div className={styles.capabilityContent}>
-                      <div className={styles.capabilityImgWrap}>
-                        <img
-                          src={item.image}
-                          alt={item.title}
-                          className={styles.capabilityImg}
-                        />
-                      </div>
+                <Col md={6} key={index}>
+                  <motion.div
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: index * 0.1 }}
+                    whileHover={{ scale: 1.02 }}
+                    className={styles.motionCardWrap}
+                  >
+                    <Card className={styles.capabilityCard}>
+                      <CardBody className={styles.cardBodyPadding}>
+                        <div className={styles.capabilityContent}>
+                          <div className={styles.capabilityImgWrap}>
+                            <img
+                              src={item.image}
+                              alt={item.title}
+                              className={styles.capabilityImg}
+                            />
+                          </div>
 
-                      <div className={styles.capabilityTextWrap}>
-                        <div className={styles.capabilityIconBox}>
-                          {item.icon}
+                          <div className={styles.capabilityTextWrap}>
+                            <div className={styles.capabilityIconBox}>
+                              {item.icon}
+                            </div>
+                            <h3 className={styles.capabilityTitle}>
+                              {item.title}
+                            </h3>
+                            <p className={styles.capabilityDesc}>{item.desc}</p>
+                          </div>
                         </div>
-                        <h3 className={styles.capabilityTitle}>{item.title}</h3>
-                        <p className={styles.capabilityDesc}>{item.desc}</p>
-                      </div>
-                    </div>
-                  </Card>
-                </motion.div>
+                      </CardBody>
+                    </Card>
+                  </motion.div>
+                </Col>
               ))}
-            </div>
+            </Row>
           </div>
 
           <div className={styles.section}>
@@ -226,7 +234,7 @@ export default function HomePage() {
               Multiple Interview <span className={styles.accentText}>Modes</span>
             </motion.h2>
 
-            <div className={styles.gridTwo}>
+            <Row className="g-4">
               {[
                 {
                   img: "/images/HR.png",
@@ -249,34 +257,38 @@ export default function HomePage() {
                   desc: "Unlock premium interview sessions easily.",
                 },
               ].map((mode, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                  whileHover={{ y: -6 }}
-                >
-                  <Card className={styles.modeCard}>
-                    <div className={styles.modeContent}>
-                      <div className={styles.modeTextWrap}>
-                        <h3 className={styles.modeTitle}>{mode.title}</h3>
-                        <p className={styles.modeDesc}>{mode.desc}</p>
-                      </div>
+                <Col md={6} key={index}>
+                  <motion.div
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: index * 0.1 }}
+                    whileHover={{ y: -6 }}
+                    className={styles.motionCardWrap}
+                  >
+                    <Card className={styles.modeCard}>
+                      <CardBody className={styles.cardBodyPadding}>
+                        <div className={styles.modeContent}>
+                          <div className={styles.modeTextWrap}>
+                            <h3 className={styles.modeTitle}>{mode.title}</h3>
+                            <p className={styles.modeDesc}>{mode.desc}</p>
+                          </div>
 
-                      <div className={styles.modeImgWrap}>
-                        <img
-                          src={mode.img}
-                          alt={mode.title}
-                          className={styles.modeImg}
-                        />
-                      </div>
-                    </div>
-                  </Card>
-                </motion.div>
+                          <div className={styles.modeImgWrap}>
+                            <img
+                              src={mode.img}
+                              alt={mode.title}
+                              className={styles.modeImg}
+                            />
+                          </div>
+                        </div>
+                      </CardBody>
+                    </Card>
+                  </motion.div>
+                </Col>
               ))}
-            </div>
+            </Row>
           </div>
-        </div>
+        </Container>
       </div>
 
       {showAuth && <AuthModel onClose={() => setShowAuth(false)} />}

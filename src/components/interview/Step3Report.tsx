@@ -3,8 +3,17 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { Badge, Button, Card, Progress } from "reactstrap";
-import { FaArrowLeft } from "react-icons/fa";
+import {
+  Badge,
+  Button,
+  Card,
+  CardBody,
+  Col,
+  Progress,
+  Row,
+  Spinner,
+} from "reactstrap";
+import { FaArrowLeft, FaDownload } from "react-icons/fa";
 import { CircularProgressbar } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
 import {
@@ -25,12 +34,40 @@ interface Step3ReportProps {
   report: IInterviewReport | null;
 }
 
+function getPerformanceSummary(finalScore: number) {
+  if (finalScore >= 8) {
+    return {
+      performanceText: "Ready for job opportunities.",
+      shortTagline: "Excellent clarity and structured responses.",
+      advice:
+        "Excellent performance. Maintain confidence and structure. Continue refining clarity and supporting answers with strong real-world examples.",
+    };
+  }
+
+  if (finalScore >= 5) {
+    return {
+      performanceText: "Needs minor improvement before interviews.",
+      shortTagline: "Good foundation, refine articulation.",
+      advice:
+        "Good foundation shown. Improve clarity and structure. Practice delivering concise, confident answers with stronger supporting examples.",
+    };
+  }
+
+  return {
+    performanceText: "Significant improvement required.",
+    shortTagline: "Work on clarity and confidence.",
+    advice:
+      "Significant improvement required. Focus on structured thinking, clarity, and confident delivery. Practice answering aloud regularly.",
+  };
+}
+
 export default function Step3Report({ report }: Step3ReportProps) {
   const router = useRouter();
 
   if (!report) {
     return (
       <div className={styles.loadingState}>
+        <Spinner color="primary" />
         <p className={styles.loadingText}>Loading Report...</p>
       </div>
     );
@@ -55,20 +92,8 @@ export default function Step3Report({ report }: Step3ReportProps) {
     { label: "Correctness", value: correctness },
   ];
 
-  let performanceText = "";
-  let shortTagline = "";
-
-  if (finalScore >= 8) {
-    performanceText = "Ready for job opportunities.";
-    shortTagline = "Excellent clarity and structured responses.";
-  } else if (finalScore >= 5) {
-    performanceText = "Needs minor improvement before interviews.";
-    shortTagline = "Good foundation, refine articulation.";
-  } else {
-    performanceText = "Significant improvement required.";
-    shortTagline = "Work on clarity and confidence.";
-  }
-
+  const { performanceText, shortTagline, advice } =
+    getPerformanceSummary(finalScore);
   const percentage = (finalScore / 10) * 100;
 
   const downloadPDF = () => {
@@ -112,18 +137,6 @@ export default function Step3Report({ report }: Step3ReportProps) {
     doc.text(`Correctness: ${correctness}`, margin + 10, currentY + 26);
 
     currentY += 45;
-
-    let advice = "";
-    if (finalScore >= 8) {
-      advice =
-        "Excellent performance. Maintain confidence and structure. Continue refining clarity and supporting answers with strong real-world examples.";
-    } else if (finalScore >= 5) {
-      advice =
-        "Good foundation shown. Improve clarity and structure. Practice delivering concise, confident answers with stronger supporting examples.";
-    } else {
-      advice =
-        "Significant improvement required. Focus on structured thinking, clarity, and confident delivery. Practice answering aloud regularly.";
-    }
 
     doc.setFillColor(255, 255, 255);
     doc.setDrawColor(220);
@@ -192,114 +205,149 @@ export default function Step3Report({ report }: Step3ReportProps) {
           </div>
         </div>
 
-        <Button onClick={downloadPDF} className={styles.downloadBtn}>
-          Download PDF
-        </Button>
+        <div className={styles.headerActions}>
+          <Button
+            outline
+            onClick={() => router.push("/interview")}
+            className={styles.newInterviewBtn}
+          >
+            New Interview
+          </Button>
+          <Button onClick={downloadPDF} className={styles.downloadBtn}>
+            <FaDownload size={14} />
+            Download PDF
+          </Button>
+        </div>
       </div>
 
-      <div className={styles.grid}>
-        <div className={styles.leftCol}>
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            <Card className={styles.summaryCard}>
-              <h3 className={styles.summaryTitle}>Overall Performance</h3>
-              <div className={styles.progressWrap}>
-                <CircularProgressbar
-                  value={percentage}
-                  text={`${finalScore}/10`}
-                />
-              </div>
-
-              <p className={styles.outOfText}>Out of 10</p>
-
-              <div className={styles.performanceWrap}>
-                <p className={styles.performanceText}>{performanceText}</p>
-                <p className={styles.shortTagline}>{shortTagline}</p>
-              </div>
-            </Card>
-          </motion.div>
-
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            <Card className={styles.skillsCard}>
-              <h3 className={styles.sectionTitle}>Skill Evaluation</h3>
-
-              <div className={styles.skillsList}>
-                {skills.map((s, i) => (
-                  <div key={i}>
-                    <div className={styles.skillRow}>
-                      <span>{s.label}</span>
-                      <span className={styles.skillValue}>{s.value}</span>
-                    </div>
-
-                    <Progress
-                      value={s.value * 10}
-                      className={styles.progressBar}
+      <Row className="g-4">
+        <Col lg={4}>
+          <div className={styles.leftCol}>
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+              <Card className={styles.summaryCard}>
+                <CardBody className={styles.cardBodyPad}>
+                  <h3 className={styles.summaryTitle}>Overall Performance</h3>
+                  <div className={styles.progressWrap}>
+                    <CircularProgressbar
+                      value={percentage}
+                      text={`${finalScore}/10`}
                     />
                   </div>
-                ))}
-              </div>
-            </Card>
-          </motion.div>
-        </div>
 
-        <div className={styles.rightCol}>
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            <Card className={styles.chartCard}>
-              <h3 className={styles.chartTitle}>Performance Trend</h3>
+                  <p className={styles.outOfText}>Out of 10</p>
 
-              <div className={styles.chartContainer}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={questionScoreData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="name" />
-                    <YAxis domain={[0, 10]} />
-                    <Tooltip />
-                    <Area
-                      type="monotone"
-                      dataKey="score"
-                      stroke="var(--accent-secondary)"
-                      fill="var(--accent-chart-fill)"
-                      strokeWidth={3}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
-            </Card>
-          </motion.div>
+                  <div className={styles.performanceWrap}>
+                    <p className={styles.performanceText}>{performanceText}</p>
+                    <p className={styles.shortTagline}>{shortTagline}</p>
+                  </div>
+                </CardBody>
+              </Card>
+            </motion.div>
 
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            <Card className={styles.breakdownCard}>
-              <h3 className={styles.sectionTitle}>Question Breakdown</h3>
-              <div className={styles.breakdownList}>
-                {questionWiseScore.map((q, i) => (
-                  <Card key={i} className={styles.questionItem}>
-                    <div className={styles.questionTop}>
-                      <div>
-                        <p className={styles.questionLabel}>Question {i + 1}</p>
-                        <p className={styles.questionPrompt}>
-                          {q.question || "Question not available"}
-                        </p>
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+              <Card className={styles.skillsCard}>
+                <CardBody className={styles.cardBodyPad}>
+                  <h3 className={styles.sectionTitle}>Skill Evaluation</h3>
+
+                  <div className={styles.skillsList}>
+                    {skills.map((s, i) => (
+                      <div key={i}>
+                        <div className={styles.skillRow}>
+                          <span>{s.label}</span>
+                          <span className={styles.skillValue}>{s.value}</span>
+                        </div>
+
+                        <Progress
+                          value={s.value * 10}
+                          className={styles.progressBar}
+                        />
                       </div>
+                    ))}
+                  </div>
+                </CardBody>
+              </Card>
+            </motion.div>
 
-                      <Badge pill className={styles.scoreBadge}>
-                        {q.score ?? 0}/10
-                      </Badge>
-                    </div>
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+              <Card className={styles.adviceCard}>
+                <CardBody className={styles.cardBodyPad}>
+                  <h3 className={styles.sectionTitle}>Professional Advice</h3>
+                  <p className={styles.adviceText}>{advice}</p>
+                </CardBody>
+              </Card>
+            </motion.div>
+          </div>
+        </Col>
 
-                    <div className={styles.feedbackBox}>
-                      <p className={styles.feedbackLabel}>AI Feedback</p>
-                      <p className={styles.feedbackBody}>
-                        {q.feedback && q.feedback.trim() !== ""
-                          ? q.feedback
-                          : "No feedback available for this question."}
-                      </p>
-                    </div>
-                  </Card>
-                ))}
-              </div>
-            </Card>
-          </motion.div>
-        </div>
-      </div>
+        <Col lg={8}>
+          <div className={styles.rightCol}>
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+              <Card className={styles.chartCard}>
+                <CardBody className={styles.cardBodyPad}>
+                  <h3 className={styles.chartTitle}>Performance Trend</h3>
+
+                  <div className={styles.chartContainer}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart data={questionScoreData}>
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis dataKey="name" />
+                        <YAxis domain={[0, 10]} />
+                        <Tooltip />
+                        <Area
+                          type="monotone"
+                          dataKey="score"
+                          stroke="var(--accent-secondary)"
+                          fill="var(--accent-chart-fill)"
+                          strokeWidth={3}
+                        />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  </div>
+                </CardBody>
+              </Card>
+            </motion.div>
+
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+              <Card className={styles.breakdownCard}>
+                <CardBody className={styles.cardBodyPad}>
+                  <h3 className={styles.sectionTitle}>Question Breakdown</h3>
+                  <div className={styles.breakdownList}>
+                    {questionWiseScore.map((q, i) => (
+                      <Card key={i} className={styles.questionItem}>
+                        <CardBody className={styles.questionItemBody}>
+                          <div className={styles.questionTop}>
+                            <div>
+                              <p className={styles.questionLabel}>
+                                Question {i + 1}
+                              </p>
+                              <p className={styles.questionPrompt}>
+                                {q.question || "Question not available"}
+                              </p>
+                            </div>
+
+                            <Badge pill className={styles.scoreBadge}>
+                              {q.score ?? 0}/10
+                            </Badge>
+                          </div>
+
+                          <div className={styles.feedbackBox}>
+                            <p className={styles.feedbackLabel}>AI Feedback</p>
+                            <p className={styles.feedbackBody}>
+                              {q.feedback && q.feedback.trim() !== ""
+                                ? q.feedback
+                                : "No feedback available for this question."}
+                            </p>
+                          </div>
+                        </CardBody>
+                      </Card>
+                    ))}
+                  </div>
+                </CardBody>
+              </Card>
+            </motion.div>
+          </div>
+        </Col>
+      </Row>
     </div>
   );
 }
