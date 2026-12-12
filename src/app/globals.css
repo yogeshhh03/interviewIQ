@@ -1,15 +1,73 @@
 :root {
-  --bg-page: #f3f3f3;
+  --bg-page: #f4f5f8;
   --bg-surface: #ffffff;
-  --text-primary: #1f2937;
+  --bg-subtle: #f3f4f6;
+  --bg-elevated: #f9fafb;
+  --bg-gradient-page: linear-gradient(135deg, #f8f9fc 0%, #f3efff 100%);
+  --bg-gradient-accent: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+  --text-primary: #111827;
+  --text-secondary: #374151;
   --text-muted: #6b7280;
   --accent-primary: #7c3aed;
   --accent-secondary: #8b5cf6;
+  --accent-hover: #6d28d9;
   --accent-soft: #ede9fe;
+  --accent-surface: #f5f3ff;
+  --accent-border: #ddd6fe;
   --accent-chart-fill: #ddd6fe;
   --border-light: #e5e7eb;
+  --border-strong: #d1d5db;
+  --btn-solid-bg: #111827;
+  --btn-solid-hover: #1f2937;
+  --btn-solid-text: #ffffff;
+  --hover-subtle: #f3f4f6;
+  --badge-success-bg: #dcfce7;
+  --badge-success-text: #15803d;
+  --badge-warn-bg: #fef9c3;
+  --badge-warn-text: #a16207;
+  --badge-danger-bg: #fee2e2;
+  --badge-danger-text: #b91c1c;
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.08);
+  --shadow-md: 0 10px 25px -5px rgb(0 0 0 / 0.08);
+  --shadow-lg: 0 25px 50px -12px rgb(0 0 0 / 0.18);
   --timer-path: #10b981;
   --timer-text: #ef4444;
+}
+
+:root[data-theme="dark"] {
+  --bg-page: #0b0f19;
+  --bg-surface: #131a2a;
+  --bg-subtle: #1c2538;
+  --bg-elevated: #172033;
+  --bg-gradient-page: linear-gradient(135deg, #0b0f19 0%, #15122b 100%);
+  --bg-gradient-accent: linear-gradient(135deg, #1b1736 0%, #261d4a 100%);
+  --text-primary: #f3f4f6;
+  --text-secondary: #d1d5db;
+  --text-muted: #9ca3af;
+  --accent-primary: #8b5cf6;
+  --accent-secondary: #a78bfa;
+  --accent-hover: #7c3aed;
+  --accent-soft: #2e1f5e;
+  --accent-surface: #1f193d;
+  --accent-border: #4c358f;
+  --accent-chart-fill: rgba(139, 92, 246, 0.25);
+  --border-light: #27324a;
+  --border-strong: #374563;
+  --btn-solid-bg: #f3f4f6;
+  --btn-solid-hover: #e5e7eb;
+  --btn-solid-text: #0b0f19;
+  --hover-subtle: #1f293d;
+  --badge-success-bg: rgba(16, 185, 129, 0.16);
+  --badge-success-text: #6ee7b7;
+  --badge-warn-bg: rgba(245, 158, 11, 0.16);
+  --badge-warn-text: #fcd34d;
+  --badge-danger-bg: rgba(239, 68, 68, 0.16);
+  --badge-danger-text: #fca5a5;
+  --shadow-sm: 0 2px 6px 0 rgb(0 0 0 / 0.35);
+  --shadow-md: 0 12px 28px -6px rgb(0 0 0 / 0.45);
+  --shadow-lg: 0 25px 50px -12px rgb(0 0 0 / 0.65);
+  --timer-path: #34d399;
+  --timer-text: #f87171;
 }
 
 * {
@@ -23,6 +81,7 @@ body {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     sans-serif;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 h1,

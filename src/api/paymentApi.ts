@@ -1,5 +1,6 @@
 import apiClient from "./axiosInstance";
 import type {
+  IPaymentHistoryItem,
   IRazorpayHandlerResponse,
   IRazorpayOrderResponse,
   PlanId,
@@ -14,3 +15,6 @@ export const verifyPaymentApi = (payload: IRazorpayHandlerResponse) =>
     "/api/payment/verify",
     payload
   );
+
+export const getPaymentHistoryApi = () =>
+  apiClient.get<IPaymentHistoryItem[]>("/api/payment/history");

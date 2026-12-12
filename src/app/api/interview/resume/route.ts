@@ -2,67 +2,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthUserId } from "@/lib/auth";
-import { askAi, parseAiJson } from "@/lib/openRouter";
+import { analyzeResumeWithAi } from "@/lib/resumeAi";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
 // Stay safely beneath Vercel's 4.5MB serverless request body limit.
 const MAX_RESUME_BYTES = 4 * 1024 * 1024;
-const MAX_RESUME_CHARS = 15000;
-
-interface ParsedResumeResponse {
-  role: string;
-  experience: string | number;
-  projects: string[];
-  skills: string[];
-}
-
-function formatYearsLabel(years: number, suffix = ""): string {
-  const clean = Number(Math.max(0, years).toFixed(1));
-  if (clean === 0) {
-    return "0 years (Fresher)";
-  }
-  const unit = clean === 1 && !suffix ? "year" : "years";
-  return `${clean}${suffix} ${unit}`;
-}
-
-function normalizeExperienceToYears(raw: unknown): string {
-  if (typeof raw === "number" && Number.isFinite(raw)) {
-    return formatYearsLabel(raw);
-  }
-  if (typeof raw !== "string") {
-    return "0 years (Fresher)";
-  }
-
-  const trimmed = raw.trim();
-  if (!trimmed) {
-    return "0 years (Fresher)";
-  }
-
-  const yearMatch = trimmed.match(/(\d+(?:\.\d+)?)\s*(\+)?\s*(?:years?|yrs?)\b/i);
-  if (yearMatch) {
-    return formatYearsLabel(Number(yearMatch[1]), yearMatch[2] || "");
-  }
-
-  const monthMatch = trimmed.match(/(\d+(?:\.\d+)?)\s*(?:months?|mos?)\b/i);
-  if (monthMatch) {
-    const months = Number(monthMatch[1]);
-    if (months <= 0) return "0 years (Fresher)";
-    const years = Math.max(0.1, Math.round((months / 12) * 10) / 10);
-    return formatYearsLabel(years);
-  }
-
-  if (/^\d+(?:\.\d+)?$/.test(trimmed)) {
-    return formatYearsLabel(Number(trimmed));
-  }
-
-  if (/\b(fresher|none|no\s+experience|entry[\s-]level|student)\b/i.test(trimmed)) {
-    return "0 years (Fresher)";
-  }
-
-  return trimmed;
-}
 
 function ensurePdfServerGlobals() {
   // pdfjs-dist reads DOMMatrix at module evaluation time when @napi-rs/canvas is not bundled.
@@ -165,6 +111,9 @@ export async function POST(req: NextRequest) {
 
     const formData = await req.formData();
     const file = formData.get("resume");
+    const jobDescriptionRaw = formData.get("jobDescription");
+    const jobDescription =
+      typeof jobDescriptionRaw === "string" ? jobDescriptionRaw : undefined;
 
     if (!(file instanceof File)) {
       return NextResponse.json({ message: "Resume required" }, { status: 400 });
@@ -190,51 +139,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const currentMonth = new Date().toISOString().slice(0, 7);
-    const aiResponse = await askAi([
-      {
-        role: "system",
-        content: `
-Extract structured data from the resume text.
-Current date (YYYY-MM) for "Present" or "Current" roles: ${currentMonth}.
-
-Rules:
-- "role": Short target job title only (2-5 words, e.g. "MERN Stack Developer").
-- "experience": Total numeric duration strictly in YEARS by summing full-time roles and internships (avoid double-counting overlapping dates).
-  - Do NOT put company names, descriptions, or sentences in "experience".
-  - Output format must be numeric years only, e.g. "0 years (Fresher)", "0.5 years", "1 year", "1.5 years", "2 years".
-  - Convert months into decimal years (e.g. 6 months -> "0.5 years", 9 months -> "0.8 years").
-  - If no work or internship dates are present, output "0 years (Fresher)".
-- "projects": Short list of project titles.
-- "skills": Concise technical skills list.
-
-Return strictly valid JSON only (no extra explanation):
-
-{
-  "role": "string",
-  "experience": "0.5 years",
-  "projects": ["project1", "project2"],
-  "skills": ["skill1", "skill2"]
-}
-`,
-      },
-      {
-        role: "user",
-        content: resumeText.slice(0, MAX_RESUME_CHARS),
-      },
-    ]);
-
-    const parsed = parseAiJson<Partial<ParsedResumeResponse>>(aiResponse);
+    const analysis = await analyzeResumeWithAi(resumeText, jobDescription);
 
     return NextResponse.json({
-      role: typeof parsed.role === "string" ? parsed.role.trim() : "",
-      experience: normalizeExperienceToYears(parsed.experience),
-      projects: Array.isArray(parsed.projects)
-        ? parsed.projects.filter((p): p is string => typeof p === "string")
-        : [],
-      skills: Array.isArray(parsed.skills)
-        ? parsed.skills.filter((s): s is string => typeof s === "string")
-        : [],
+      ...analysis,
       resumeText,
     });
   } catch (error) {
