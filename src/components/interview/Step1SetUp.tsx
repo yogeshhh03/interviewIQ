@@ -35,7 +35,7 @@ interface Step1SetUpProps {
   onStart: (data: IStartInterviewResponse) => void;
 }
 
-const MAX_RESUME_BYTES = 5 * 1024 * 1024;
+const MAX_RESUME_BYTES = 4 * 1024 * 1024;
 const SESSION_COST = 50;
 
 export default function Step1SetUp({ onStart }: Step1SetUpProps) {
@@ -60,7 +60,7 @@ export default function Step1SetUp({ onStart }: Step1SetUpProps) {
   const handleFileChange = (file: File | null) => {
     setError("");
     if (file && file.size > MAX_RESUME_BYTES) {
-      setError("Resume file size must be 5MB or smaller.");
+      setError("Resume file size must be 4MB or smaller.");
       setResumeFile(null);
       return;
     }
@@ -85,11 +85,17 @@ export default function Step1SetUp({ onStart }: Step1SetUpProps) {
       setAnalysisDone(true);
     } catch (err: unknown) {
       const maybeAxiosErr = err as {
-        response?: { data?: { message?: string } };
+        response?: { status?: number; data?: { message?: string } };
       };
+      const serverMsg = maybeAxiosErr?.response?.data?.message;
+      const fallbackMsg =
+        maybeAxiosErr?.response?.status === 413
+          ? "Resume file is too large for upload. Please keep it under 4MB."
+          : "Failed to analyze resume. Please try again or enter details manually.";
       setError(
-        maybeAxiosErr?.response?.data?.message ||
-          "Failed to analyze resume. Please try again or enter details manually."
+        typeof serverMsg === "string" && serverMsg.trim()
+          ? serverMsg
+          : fallbackMsg
       );
     } finally {
       setAnalyzing(false);
@@ -288,6 +294,9 @@ export default function Step1SetUp({ onStart }: Step1SetUpProps) {
                       accept="application/pdf"
                       id="resumeUpload"
                       className={styles.hiddenInput}
+                      onClick={(e) => {
+                        (e.currentTarget as HTMLInputElement).value = "";
+                      }}
                       onChange={(e) =>
                         handleFileChange(e.target.files?.[0] ?? null)
                       }
@@ -296,7 +305,7 @@ export default function Step1SetUp({ onStart }: Step1SetUpProps) {
                     <p className={styles.uploadLabel}>
                       {resumeFile
                         ? resumeFile.name
-                        : "Click to upload PDF resume (Optional, max 5MB)"}
+                        : "Click to upload PDF resume (Optional, max 4MB)"}
                     </p>
 
                     {resumeFile && (
